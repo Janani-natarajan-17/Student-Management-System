@@ -1,0 +1,194 @@
+import csv
+import os
+
+FILE_NAME = "students.csv"
+FIELDNAMES = ["roll_no", "name", "department", "year", "cgpa"]
+
+
+def initialize_file():
+    """Create the CSV file with header if it does not exist."""
+    if not os.path.exists(FILE_NAME):
+        with open(FILE_NAME, mode="w", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+            writer.writeheader()
+
+
+def add_student():
+    """Add a new student record."""
+    print("\n--- Add New Student ---")
+    roll_no = input("Enter Roll No: ")
+    name = input("Enter Name: ")
+    department = input("Enter Department: ")
+    year = input("Enter Year (e.g. 1, 2, 3, 4): ")
+    cgpa = input("Enter CGPA: ")
+
+    with open(FILE_NAME, mode="a", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        writer.writerow({
+            "roll_no": roll_no,
+            "name": name,
+            "department": department,
+            "year": year,
+            "cgpa": cgpa
+        })
+
+    print("Student added successfully!")
+
+
+def load_students():
+    """Load all student records from CSV file into a list."""
+    students = []
+    with open(FILE_NAME, mode="r", newline="") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            students.append(row)
+    return students
+
+
+def view_students():
+    """Display all student records in full format."""
+    print("\n----------- STUDENT RECORDS -----------")
+    students = load_students()
+
+    if not students:
+        print("No students found.")
+        return
+
+    count = 1
+    for s in students:
+        print(f"\nStudent {count}:")
+        print("---------------------------------------")
+        print(f"Roll Number : {s['roll_no']}")
+        print(f"Name        : {s['name']}")
+        print(f"Department  : {s['department']}")
+        print(f"Year        : {s['year']}")
+        print(f"CGPA        : {s['cgpa']}")
+        print("---------------------------------------")
+        count += 1
+
+    print(f"\nTotal Students : {len(students)}")
+
+
+def search_student():
+    """Search for a student by roll number and show full details."""
+    print("\n--- Search Student ---")
+    target_roll = input("Enter Roll No to search: ")
+    students = load_students()
+
+    found = False
+    for s in students:
+        if s["roll_no"] == target_roll:
+            print("\n STUDENT DETAILS FOUND")
+            print("---------------------------------------")
+            print(f"Roll Number : {s['roll_no']}")
+            print(f"Name        : {s['name']}")
+            print(f"Department  : {s['department']}")
+            print(f"Year        : {s['year']}")
+            print(f"CGPA        : {s['cgpa']}")
+            print("---------------------------------------")
+            found = True
+            break
+
+    if not found:
+        print("No student found with that roll number.")
+
+
+def update_student():
+    """Update an existing student record."""
+    print("\n--- Update Student ---")
+    target_roll = input("Enter Roll No to update: ")
+    students = load_students()
+
+    updated = False
+    for s in students:
+        if s["roll_no"] == target_roll:
+            print("Current details:")
+            print("---------------------------------------")
+            print(f"Roll Number : {s['roll_no']}")
+            print(f"Name        : {s['name']}")
+            print(f"Department  : {s['department']}")
+            print(f"Year        : {s['year']}")
+            print(f"CGPA        : {s['cgpa']}")
+            print("---------------------------------------")
+
+            # Get new values (press enter to keep old value)
+            new_name = input("Enter new Name (leave blank to keep same): ")
+            new_dept = input("Enter new Department (leave blank to keep same): ")
+            new_year = input("Enter new Year (leave blank to keep same): ")
+            new_cgpa = input("Enter new CGPA (leave blank to keep same): ")
+
+            if new_name:
+                s["name"] = new_name
+            if new_dept:
+                s["department"] = new_dept
+            if new_year:
+                s["year"] = new_year
+            if new_cgpa:
+                s["cgpa"] = new_cgpa
+
+            updated = True
+            break
+
+    if updated:
+        with open(FILE_NAME, mode="w", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+            writer.writeheader()
+            writer.writerows(students)
+        print("Student updated successfully!")
+    else:
+        print("No student found with that roll number.")
+
+
+def delete_student():
+    """Delete a student record by roll number."""
+    print("\n--- Delete Student ---")
+    target_roll = input("Enter Roll No to delete: ")
+    students = load_students()
+
+    new_students = [s for s in students if s["roll_no"] != target_roll]
+
+    if len(new_students) == len(students):
+        print("No student found with that roll number.")
+        return
+
+    with open(FILE_NAME, mode="w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        writer.writeheader()
+        writer.writerows(new_students)
+
+    print("Student deleted successfully!")
+
+
+def main_menu():
+    """Display the main menu and handle user choices."""
+    initialize_file()
+
+    while True:
+        print("\n========== Student Management System ==========")
+        print("1. Add Student")
+        print("2. View All Students")
+        print("3. Search Student by Roll No")
+        print("4. Update Student")
+        print("5. Delete Student")
+        print("0. Exit")
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            add_student()
+        elif choice == "2":
+            view_students()
+        elif choice == "3":
+            search_student()
+        elif choice == "4":
+            update_student()
+        elif choice == "5":
+            delete_student()
+        elif choice == "0":
+            print("Exiting... Bye!")
+            break
+        else:
+            print("Invalid choice. Please try again.")
+
+
+if __name__ == "__main__":
+    main_menu()
